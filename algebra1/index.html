@@ -3,46 +3,25 @@
 <head>
 	<meta charset="UTF-8">
 	<meta name="Viewport" content="width=device-width, initial-scale=1.0">
-	<style>
-		body{
-		 font-family: system-ui, -apple-system, sans-serif;
-		 background-color: #f4f4f9;
-		 display: flex;
-		 flex-direction: column;
-		 align-items: center;
-	 	 padding: 20px;
-		}	
-		h1 {color:#333;}
-		#canvas-container{
-		 background-color: #ffffff;
-	 	 box-shadow: 04px 12px rgba(0, 0, 0,0.1);
-	 	 border-radius: 8px;
-	 	 padding: 10px;
-		}
-/* Estilos para los ejes y la cuadricula de D3*/
-		.axis path, .axis line{
-	 	 stroke: #333;
-	 	 stroke-width: 1.5px;
-		}
-		.grid line {
-	 	 stroke: #e0e0e0;
-		 stroke-opacity: 0.7;
-	 	 shape-rendering: crispEdges;
-		}
-		.lines-funcion{
-		 fill: none;
-		 stroke-width: 3px;
-		}
-	</style>
 	<title>Graficador de funciones</title>
 	
 	<script src="https://cdn.tailwindcss.com"></script>	
 	<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
 </head>
-<body>
-	<h1>Visualizacion de Funciones Lineales</h1>
-	<p>Representacion del ejercicio: Mismo origen (0,2), distintas pendientes(m).</p>
-	<div id="canvas-container"></div>
+<body class="bg-slate-50 min-h-screen flex flex-col items-center justify-center p-6 text-slate-800">
+
+    <header class="text-center mb-8">
+        <h1 class="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
+            Visualizador de Funciones Lineales
+        </h1>
+        <p class="mt-2 text-sm text-slate-500">
+            Representación del ejercicio: Mismo origen (0,2), distintas pendientes (m).
+        </p>
+    </header>
+    
+    <main class="bg-white p-6 rounded-2xl shadow-xl shadow-slate-200/80 border border-slate-100">
+        <div id="canvas-container" class="overflow-hidden rounded-lg"></div>
+    </main>
 
 	<script src="./main.js"></script>
 </body>
