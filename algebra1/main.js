@@ -8,7 +8,8 @@ const margin = { top: 40, right: 40, bottom: 40, left: 40 };
 const svg = d3.select("#canvas-container")
 	.append("svg")
 	.attr("width", width)
-	.attr("height", height);
+	.attr("height", height)
+	.attr("class", "w-full h-auto max-w-[600px] bg-slate-50 rounded-xl shadow-inner border border-slate-100");
 //3. Definimos las escalas (Mapeo matematico -10 a 10 hacia niveles de pantalla)
 // El dominio es el rango matematico tradicional. EL rangoson los pixeles en pantalla
 const xScale = d3.scaleLinear()
@@ -21,53 +22,108 @@ const yScale = d3.scaleLinear()
 
 //4. DIbujar la cuadricula de fondo (GRID)
 svg.append("g")
-	.attr("class", "grid")
+	.attr("class","text-slate-200 stroke-[0.5px]")
 	.attr("transform", `translate(0, ${yScale(0)})`)
 	.call(d3.axisBottom(xScale).tickSize(-height).tickFormat(""));
 
 svg.append("g")
-	.attr("class", "grid")
+	.attr("class","text-slate-200 stroke-[0.5px]")
+	.attr("transform", `translate(0, ${yScale(0)})`)
+	.call(d3.axisBottom(xScale).tickSize(height).tickFormat(""));
+
+svg.append("g")
+	.attr("class", "text-slate-200 stroke-[0.5px]")
 	.attr("transform", `translate(${xScale(0)}, 0)`)
 	.call(d3.axisLeft(yScale).tickSize(-width).tickFormat(""));
 
+svg.append("g")
+	.attr("class", "text-slate-200 stroke-[0.5px]")
+	.attr("transform", `translate(${xScale(0)}, 0)`)
+	.call(d3.axisLeft(yScale).tickSize(width).tickFormat(""));
+
+
 //5. Dibujar los ejes principales (X e Y que se cruzan en el 0,0 real)
 svg.append("g")
-	.attr("class", "axis")
-	.attr("transform", `translate(0, ${yScale(0)})`)
-	.call(d3.axisBottom(xScale).ticks(20));
+	.attr("class", "text-slate-700 font-medium text-xs")
+    .attr("transform", `translate(0, ${yScale(0)})`)
+    .call(
+        d3.axisBottom(xScale)
+          .ticks(20)
+          .tickFormat(d => d === 0 ? "" : d) // Si el valor es 0, retorna un string vacío
+    );
 
 svg.append("g")
 	.attr("class", "axis")
 	.attr("transform", `translate(${xScale(0)}, 0)`)
-	.call(d3.axisLeft(yScale).ticks(20));
+	.call(
+		d3.axisLeft(yScale)
+			.ticks(20)
+			.tickFormat(d => d === 0 ? "" : d)		
+		);
 
+// 6. Ahora vamos a obtener dinamicamente los valores de m y b
+const inputM = d3.select("#input-m");
+const inputB = d3.select("#input-b");
+const btnGraficar = d3.select("#btn-graficar");
 
-//6. Definir las funciones del pizarron y sus colores
-const funciones = [
-    { id: "y1", color: "#e63946", ecuacion: (x) => 2 * x + 2 },
-    { id: "y2", color: "#457b9d", ecuacion: (x) => x + 2 },
-    { id: "y3", color: "#2a9d8f", ecuacion: (x) => 2 }, // Constante
-    { id: "y4", color: "#f4a261", ecuacion: (x) => -2 * x + 2 },
-    { id: "y5", color: "#9b5de5", ecuacion: (x) => -x + 2 }
-];
-
-//7. Generador de caminos(PATH GENERATOR) de D3
+// 7. PATH GENERATOR D3
 const lineGenerator = d3.line()
-	.x(d => xScale(d.x))
-	.y(d => yScale(d.y));
+		.x(d => xScale(d.x))
+		.y(d => yScale(d.y))
 
-//8. Generar los puntos y dibujar cada recta en el SVG
-funciones.forEach(funcion => {
+// 8. Hook
+function graficarFuncion(m, b, color = "#2563eb", limpiarPrevia = true) {
+    // Si la opción está activa, borramos la recta dinámica anterior para que no se superpongan
+    if (limpiarPrevia) {
+        d3.selectAll(".linea-dinamica").remove();
+    }
+
 	const puntos = [];
-	//Recorremos el eje x de -10 a 10 calcualndo cada punto
-	for (let x = -10; x <= 10; x += 0.5) {
-		puntos.push({ x: x, y: funcion.ecuacion(x)});
+	//Recorremos el eje x de -10 a 10 calculando cada punto donde (y = m.x + b)
+	for (let x = -10; x <= 10; x += 0.5){
+		puntos.push({ x: x, y: (m * x) + b});
 	}
 
-	// Inyectamos la linea del SVG
+	//Inyectamos la nueva linea en el vector
 	svg.append('path')
 		.datum(puntos)
-		.attr("class", "linea-funcion")
-		.attr("stroke", funcion.color)
+		.attr("class", "linea-funcion linea-dinamica")
+		.attr("stroke", color)
+		.attr("fill", "none")
+		.attr("stroke-width", 3)
 		.attr("d", lineGenerator);
+
+}
+
+// 9. EventListener: Captura de datos del formulario
+
+btnGraficar.on("click", function(){
+	const m = parseFloat(inputM.property("value"));
+	const b = parseFloat(inputB.property("value"));
+
+	//Validacion: si el usuario deja campos vacios o mete texto invalido
+	if(isNaN(m) || isNaN(b)){
+		alert("Por favor, ingresa numeros validos para la pendiente (m) y la ordenada (b).");
+		return;
+	}
+
+	//Llamamos a la funcion con los parametros de la UI
+	//Usamos un color llamativo para diferenciarla
+	graficarFuncion(m ,b, "#4f46e5", true);
+
 });
+
+// 10. Inicializacion (Opcional): Cargar rectas iniciales 
+// Hardcodeadas
+const funcionesIniciales = [
+    { m: 2,  b: 2, color: "#e63946" }, // y1
+    { m: 1,  b: 2, color: "#457b9d" }, // y2
+    { m: 0,  b: 2, color: "#2a9d8f" }, // y3 (Constante)
+    { m: -2, b: 2, color: "#f4a261" }, // y4
+    { m: -1, b: 2, color: "#9b5de5" }  // y5
+];
+
+// Las dibujamos pasando 'false' en el último parámetro para que se acumulen al inicio
+funcionesIniciales.forEach(f => graficarFuncion(f.m, f.b, f.color, false));
+
+

@@ -1,16 +1,20 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
-	<meta charset="UTF-8">
-	<meta name="Viewport" content="width=device-width, initial-scale=1.0">
-	<title>Graficador de funciones</title>
-	
-	<script src="https://cdn.tailwindcss.com"></script>	
-	<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Graficador de funciones</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@4.12.2/dist/full.min.css" rel="stylesheet" type="text/css" />
 </head>
+
 <body class="bg-slate-50 min-h-screen flex flex-col items-center justify-center p-6 text-slate-800">
 
-    <header class="text-center mb-8">
+    <header class="text-center mb-2">
         <h1 class="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
             Visualizador de Funciones Lineales
         </h1>
@@ -18,11 +22,37 @@
             Representación del ejercicio: Mismo origen (0,2), distintas pendientes (m).
         </p>
     </header>
-    
-    <main class="bg-white p-6 rounded-2xl shadow-xl shadow-slate-200/80 border border-slate-100">
-        <div id="canvas-container" class="overflow-hidden rounded-lg"></div>
-    </main>
 
-	<script src="./main.js"></script>
+    <main class="bg-base-100 p-6 rounded-2xl shadow-xl shadow-slate-200/80 border border-slate-100">
+
+        <div class="flex flex-col md:flex-row gap-4 items-start justify-center">
+
+            <div id="canvas-container" class="overflow-hidden border border-slate-200 bg-slate-50"></div>
+
+            <div class="card bg-white border border-base-200 p-6 flex flex-col gap-4 w-full max-w-xs ">
+
+                <h2 class="text-lg font-bold mb-2">Nueva Función</h2>
+
+                <div class="form-control w-full">
+                    <label class="label py-1"><span class="label-text font-medium">Pendiente
+                            (m)</span></label>
+                    <input type="number" id="input-m" placeholder="Ej: 2"
+                        class="input input-bordered input-primary w-full text-white" />
+                </div>
+
+                <div class="form-control w-full">
+                    <label class="label py-1"><span class="label-text font-medium ">Ordenada
+                            (b)</span></label>
+                    <input type="number" id="input-b" placeholder="Ej: 2"
+                        class="input input-bordered input-primary w-full text-white" />
+                </div>
+
+                <button id="btn-graficar" class="btn btn-primary w-full mt-2">Graficar Recta</button>
+            </div>
+
+        </div>
+    </main>
+    <script src="./main.js"></script>
 </body>
+
 </html>
